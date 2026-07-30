@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.env
+.env.*
+.pytest_cache/
+.cache/
+.vscode/
+*.db
+*.sqlite
+*.log
+
+# Docker
+*.tar
+*.lock
+
+# Data
+data/
+uploads/

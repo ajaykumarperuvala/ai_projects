@@ -1,0 +1,43 @@
+version: '3.9'
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - '8000:8000'
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - USE_OPENAI=${USE_OPENAI:-true}
+      - VECTOR_DB=${VECTOR_DB:-chroma}
+      - CHROMA_PERSIST_DIR=/app/data/chroma_store
+    volumes:
+      - ./backend/data:/app/data
+    depends_on:
+      - qdrant
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: ai_qdrant
+    ports:
+      - '6333:6333'
+    volumes:
+      - ./backend/data/qdrant:/qdrant/storage
+
+  streamlit:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - '7860:7860'
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - USE_OPENAI=${USE_OPENAI:-true}
+      - VECTOR_DB=${VECTOR_DB:-chroma}
+      - CHROMA_PERSIST_DIR=/app/data/chroma_store
+    volumes:
+      - ./backend/data:/app/data
+      - ./backend:/app
+    command: ["streamlit", "run", "streamlit_app.py", "--server.port", "7860", "--server.address", "0.0.0.0"]
+    depends_on:
+      - backend
